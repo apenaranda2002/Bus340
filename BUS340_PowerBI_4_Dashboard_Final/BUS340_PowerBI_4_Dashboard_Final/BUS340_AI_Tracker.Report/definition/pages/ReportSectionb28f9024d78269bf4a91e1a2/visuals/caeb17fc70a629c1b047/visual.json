@@ -1,0 +1,111 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "caeb17fc70a629c1b047",
+  "position": {
+    "x": 346.22950819672133,
+    "y": 469.50819672131149,
+    "z": 3000,
+    "height": 250.49180327868854,
+    "width": 679.344262295082,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "US_Monthly"
+                    }
+                  },
+                  "Property": "MonthStart"
+                }
+              },
+              "queryRef": "US_Monthly.MonthStart",
+              "nativeQueryRef": "MonthStart"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "US_Monthly"
+                    }
+                  },
+                  "Property": "AISharePct"
+                }
+              },
+              "queryRef": "US_Monthly.AISharePct",
+              "nativeQueryRef": "AISharePct"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "US_Monthly"
+                    }
+                  },
+                  "Property": "DaysObserved"
+                }
+              },
+              "queryRef": "US_Monthly.DaysObserved",
+              "nativeQueryRef": "DaysObserved"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "US_Monthly"
+                    }
+                  },
+                  "Property": "3-Month Moving Average"
+                }
+              },
+              "queryRef": "US_Monthly.3-Month Moving Average",
+              "nativeQueryRef": "3-Month Moving Average"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "US_Monthly"
+                  }
+                },
+                "Property": "DaysObserved"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

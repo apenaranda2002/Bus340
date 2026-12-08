@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "ReportSectionb28f9024d78269bf4a91e1a2",
+  "displayName": "01  |  U.S. Trend",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "pageBinding": {
+    "name": "1f8cc20e8267ca339316",
+    "type": "Default",
+    "parameters": []
+  }
+}

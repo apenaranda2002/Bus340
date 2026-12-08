@@ -1,0 +1,141 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "1522e767e893715ece25",
+  "position": {
+    "x": 85.245901639344268,
+    "y": 66.885245901639351,
+    "z": 1000,
+    "height": 114.09836065573771,
+    "width": 1126.5573770491803,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "US_Monthly"
+                    }
+                  },
+                  "Property": "Mean Monthly Share (%)"
+                }
+              },
+              "queryRef": "US_Monthly.Mean Monthly Share (%)",
+              "nativeQueryRef": "Mean Monthly Share (%)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "US_Monthly"
+                    }
+                  },
+                  "Property": "Min Monthly Share (%)"
+                }
+              },
+              "queryRef": "US_Monthly.Min Monthly Share (%)",
+              "nativeQueryRef": "Min Monthly Share (%)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "US_Monthly"
+                    }
+                  },
+                  "Property": "Max Monthly Share (%)"
+                }
+              },
+              "queryRef": "US_Monthly.Max Monthly Share (%)",
+              "nativeQueryRef": "Max Monthly Share (%)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "US_Monthly"
+                    }
+                  },
+                  "Property": "Latest Monthly Share (%)"
+                }
+              },
+              "queryRef": "US_Monthly.Latest Monthly Share (%)",
+              "nativeQueryRef": "Latest Monthly Share (%)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "US_Monthly"
+                    }
+                  },
+                  "Property": "Complete Months"
+                }
+              },
+              "queryRef": "US_Monthly.Complete Months",
+              "nativeQueryRef": "Complete Months"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "US_Monthly"
+                  }
+                },
+                "Property": "Complete Months"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "referenceLabelLayout": [
+        {
+          "properties": {
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'below'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "layout": [
+        {
+          "properties": {
+            "calloutSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "31D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

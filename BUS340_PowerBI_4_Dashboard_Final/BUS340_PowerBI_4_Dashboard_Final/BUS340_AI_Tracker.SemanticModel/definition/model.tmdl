@@ -1,0 +1,38 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["AI_Postings_All","US_Monthly_Audit","US_Monthly","US_Seasonality","US_Holdout","Holt_Training_Params","Holt_Holdout","Holdout_Comparison","Model_Comparison","Holt_All_Params","Forecast_12_Months","Data_Quality"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+ref table AI_Postings_All
+ref table US_Monthly_Audit
+ref table US_Monthly
+ref table US_Seasonality
+ref table US_Holdout
+ref table Holt_Training_Params
+ref table Holt_Holdout
+ref table Holdout_Comparison
+ref table Model_Comparison
+ref table Holt_All_Params
+ref table Forecast_12_Months
+ref table Data_Quality
+ref table DateTableTemplate_70bb8642-759c-4fcc-8749-8cc81ccac640
+ref table LocalDateTable_7af2ec62-cfed-48ab-92a3-5de9f0334cf6
+ref table LocalDateTable_bc9485b3-f1e7-4663-8316-46814eddc22e
+ref table LocalDateTable_1187cdaf-bf66-430d-9a9a-bd774f2e803d
+ref table LocalDateTable_ceea7cb7-b0e5-40f1-b2f6-5675d9815738
+ref table LocalDateTable_74bf4aba-9572-42b0-ad71-a524d1b7e511
+ref table LocalDateTable_d8253a74-3557-435b-bcd5-3575b2af2e2b
+ref table LocalDateTable_e0352679-69f2-4bb8-9f53-728bd4c42423
+ref table LocalDateTable_92853265-fc8b-4f9a-913a-3de654552a08
+ref table LocalDateTable_844966f0-43e4-4b2f-b7aa-168893318cb1
+ref table LocalDateTable_e70f25cb-1130-4f9d-9143-c59b23ca6f69
+

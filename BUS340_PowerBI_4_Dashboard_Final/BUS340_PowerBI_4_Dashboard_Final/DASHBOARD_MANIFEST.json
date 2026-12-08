@@ -1,0 +1,18 @@
+[
+  {
+    "page": "01  |  U.S. Trend",
+    "visuals": 3
+  },
+  {
+    "page": "02  |  Seasonality",
+    "visuals": 3
+  },
+  {
+    "page": "03  |  Forecast & Evaluation",
+    "visuals": 4
+  },
+  {
+    "page": "04  |  Data Quality & Notes",
+    "visuals": 3
+  }
+]

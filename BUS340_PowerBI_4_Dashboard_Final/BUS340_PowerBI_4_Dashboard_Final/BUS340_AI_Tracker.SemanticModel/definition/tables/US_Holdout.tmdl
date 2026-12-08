@@ -1,0 +1,81 @@
+table US_Holdout
+	lineageTag: f0f6a822-fd12-45a2-9af7-9a5c8ac3fc5e
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7001bb52-12ff-46ec-8939-4475680e07a0
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		variation Variation
+			isDefault
+			relationship: 98d3c297-d34d-42d6-8bfe-8ba7501dbf4c
+			defaultHierarchy: LocalDateTable_74bf4aba-9572-42b0-ad71-a524d1b7e511.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ActualSharePct
+		dataType: double
+		lineageTag: 2f1d93cf-e30a-49c5-af37-f395fce9795b
+		summarizeBy: sum
+		sourceColumn: ActualSharePct
+
+		annotation SummarizationSetBy = Automatic
+
+	column SeasonalNaivePredictedPct
+		dataType: double
+		lineageTag: 8a9c7716-3ad4-447c-abc6-83508b9c6e82
+		summarizeBy: sum
+		sourceColumn: SeasonalNaivePredictedPct
+
+		annotation SummarizationSetBy = Automatic
+
+	column SeasonalNaiveError
+		dataType: double
+		lineageTag: ddb597d7-1452-48db-9690-e6af158947e6
+		summarizeBy: sum
+		sourceColumn: SeasonalNaiveError
+
+		annotation SummarizationSetBy = Automatic
+
+	column SeasonalNaiveAbsError
+		dataType: double
+		lineageTag: 559dabdb-3c8d-4799-9f1d-f34aafa9d565
+		summarizeBy: sum
+		sourceColumn: SeasonalNaiveAbsError
+
+		annotation SummarizationSetBy = Automatic
+
+	column SeasonalNaiveAPE
+		dataType: double
+		lineageTag: e4841a7c-45df-4fc3-9a25-19701cdc27f0
+		summarizeBy: sum
+		sourceColumn: SeasonalNaiveAPE
+
+		annotation SummarizationSetBy = Automatic
+
+	partition US_Holdout = m
+		mode: import
+		source =
+				let
+				    Monthly = Table.Sort(US_Monthly, {{"MonthStart", Order.Ascending}}),
+				    N = Table.RowCount(Monthly),
+				    Train = Table.FirstN(Monthly, N-6),
+				    Test = Table.LastN(Monthly, 6),
+				    History = Table.SelectColumns(Train, {"MonthStart","AISharePct"}),
+				    Shift = Table.TransformColumns(History, {{"MonthStart", each Date.AddMonths(_, 12), type date}}),
+				    RenameHistory = Table.RenameColumns(Shift, {{"AISharePct", "SeasonalNaivePredictedPct"}}),
+				    Join = Table.NestedJoin(Test, {"MonthStart"}, RenameHistory, {"MonthStart"}, "Match", JoinKind.LeftOuter),
+				    Expand = Table.ExpandTableColumn(Join,"Match",{"SeasonalNaivePredictedPct"},{"SeasonalNaivePredictedPct"}),
+				    Select = Table.SelectColumns(Expand, {"MonthStart","AISharePct","SeasonalNaivePredictedPct"}),
+				    Rename = Table.RenameColumns(Select, {{"AISharePct","ActualSharePct"}}),
+				    Error = Table.AddColumn(Rename,"SeasonalNaiveError",each
+				        if [SeasonalNaivePredictedPct] = null then null else [ActualSharePct]-[SeasonalNaivePredictedPct],type number),
+				    AbsError = Table.AddColumn(Error,"SeasonalNaiveAbsError", each if [SeasonalNaiveError]=null then null else Number.Abs([SeasonalNaiveError]), type number),
+				    APE = Table.AddColumn(AbsError,"SeasonalNaiveAPE", each if [ActualSharePct] = 0 or [SeasonalNaiveAbsError]=null
+				        then null else 100 * [SeasonalNaiveAbsError] / Number.Abs([ActualSharePct]), type number)
+				in APE
+
+	annotation PBI_ResultType = Table
+

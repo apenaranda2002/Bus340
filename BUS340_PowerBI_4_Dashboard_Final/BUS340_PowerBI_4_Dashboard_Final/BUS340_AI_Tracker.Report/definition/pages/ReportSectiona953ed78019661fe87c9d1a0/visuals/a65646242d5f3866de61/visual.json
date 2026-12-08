@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "a65646242d5f3866de61",
+  "position": {
+    "x": 290,
+    "y": 575.71428571428578,
+    "z": 3001,
+    "height": 128.57142857142858,
+    "width": 471.42857142857144,
+    "tabOrder": 3001
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Data source: Indeed Hiring Lab AI Tracker, AI_posting.csv. The analysis uses U.S. monthly averages through October 2026. The measure represents the percentage share of Indeed postings mentioning AI-related terms, not the total number of jobs. Forecasts are model-based estimates, and the current uncertainty bands are approximate rather than calibrated prediction intervals.",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontStyle": "italic",
+                      "fontSize": "11pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

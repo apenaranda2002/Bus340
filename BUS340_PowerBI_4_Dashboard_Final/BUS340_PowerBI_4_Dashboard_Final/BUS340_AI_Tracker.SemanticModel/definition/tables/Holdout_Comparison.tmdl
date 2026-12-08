@@ -1,0 +1,94 @@
+table Holdout_Comparison
+	lineageTag: 6875f0d7-160b-4d16-ab1b-1f70190c7e3f
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7f1be7e2-4946-4803-96c5-ebdb33a252f8
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		variation Variation
+			isDefault
+			relationship: 15e43687-0285-45fc-ab47-4bba7c1c3410
+			defaultHierarchy: LocalDateTable_92853265-fc8b-4f9a-913a-3de654552a08.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ActualSharePct
+		dataType: double
+		lineageTag: 353b1f51-ca27-4fb8-8e2e-a7a6eb309e2c
+		summarizeBy: sum
+		sourceColumn: ActualSharePct
+
+		annotation SummarizationSetBy = Automatic
+
+	column SeasonalNaivePredictedPct
+		dataType: double
+		lineageTag: 8052a0f3-1f23-4d79-8e16-404c9dc1d777
+		summarizeBy: sum
+		sourceColumn: SeasonalNaivePredictedPct
+
+		annotation SummarizationSetBy = Automatic
+
+	column SeasonalNaiveAbsError
+		dataType: double
+		lineageTag: 1d1e7e7b-0741-47c6-af1a-29a42652f1db
+		summarizeBy: sum
+		sourceColumn: SeasonalNaiveAbsError
+
+		annotation SummarizationSetBy = Automatic
+
+	column SeasonalNaiveAPE
+		dataType: double
+		lineageTag: 6797197c-81b7-430a-96b1-8509bf2cc07b
+		summarizeBy: sum
+		sourceColumn: SeasonalNaiveAPE
+
+		annotation SummarizationSetBy = Automatic
+
+	column HoltPredictedPct
+		dataType: double
+		lineageTag: a5547795-8a19-41cb-bdd8-620f148aee58
+		summarizeBy: sum
+		sourceColumn: HoltPredictedPct
+
+		annotation SummarizationSetBy = Automatic
+
+	column HoltError
+		dataType: double
+		lineageTag: 35549b44-e417-4221-9fd3-4212cccdf456
+		summarizeBy: sum
+		sourceColumn: HoltError
+
+		annotation SummarizationSetBy = Automatic
+
+	column HoltAbsError
+		dataType: double
+		lineageTag: f9b856b9-6502-4d56-b99f-e9bea9b880fc
+		summarizeBy: sum
+		sourceColumn: HoltAbsError
+
+		annotation SummarizationSetBy = Automatic
+
+	column HoltAPE
+		dataType: double
+		lineageTag: f2245544-2ea9-43b4-89ed-4f5f06aafe97
+		summarizeBy: sum
+		sourceColumn: HoltAPE
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Holdout_Comparison = m
+		mode: import
+		source =
+				let
+				    Base = Table.SelectColumns(US_Holdout,{"MonthStart","ActualSharePct","SeasonalNaivePredictedPct","SeasonalNaiveAbsError","SeasonalNaiveAPE"}),
+				    Holt = Table.SelectColumns(Holt_Holdout,{"MonthStart","HoltPredictedPct","HoltError","HoltAbsError","HoltAPE"}),
+				    Joined = Table.NestedJoin(Base,{"MonthStart"},Holt,{"MonthStart"},"Fit",JoinKind.LeftOuter),
+				    Result = Table.ExpandTableColumn(Joined,"Fit",{"HoltPredictedPct","HoltError","HoltAbsError","HoltAPE"},
+				        {"HoltPredictedPct","HoltError","HoltAbsError","HoltAPE"})
+				in Result
+
+	annotation PBI_ResultType = Table
+

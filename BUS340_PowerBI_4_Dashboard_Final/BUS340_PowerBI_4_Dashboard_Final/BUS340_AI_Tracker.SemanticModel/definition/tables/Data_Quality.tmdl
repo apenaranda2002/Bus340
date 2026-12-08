@@ -1,0 +1,56 @@
+table Data_Quality
+	lineageTag: 94a99443-a818-4a2b-9cfb-533a68e562bf
+
+	column Metric
+		dataType: string
+		lineageTag: 89deddd5-60ae-4824-85db-3f34b7c539f7
+		summarizeBy: none
+		sourceColumn: Metric
+
+	column Value
+		dataType: string
+		lineageTag: 74bd5341-5138-4f39-a760-c679263980c1
+		summarizeBy: none
+		sourceColumn: Value
+
+	partition Data_Quality = m
+		mode: import
+		source =
+				let
+				    Raw = AI_Postings_All,
+				    US = Table.SelectRows(Raw,each [jobcountry]="US"),
+				    ByDate = Table.Group(US,{"date"},{{"N",each Table.RowCount(_),Int64.Type}}),
+				    Dups = Table.RowCount(US)-Table.RowCount(ByDate),
+				    AllAudit = US_Monthly_Audit,
+				    Full = US_Monthly,
+				    MissingDays = List.Sum(List.Transform(Table.ToRecords(AllAudit), (r) => r[DaysExpected]-r[DaysObserved])),
+				    PartialMonths = Table.RowCount(Table.SelectRows(AllAudit,each [IsComplete]=false)),
+				    Months = Table.RowCount(Full),
+				    H = Holt_Training_Params{0},
+				    HoldoutStart = Date.AddMonths(List.Max(Full[MonthStart]),-5),
+				    M = Model_Comparison,
+				    Best = Table.SelectRows(M,each [IsSelected]=true){0},
+				    T = #table(type table [Metric=text,Value=text], {
+				        {"Source / cutoff", "Indeed Hiring Lab / 2026-10-31"},
+				        {"Source rows through cutoff",Number.ToText(Table.RowCount(Raw))},
+				        {"US rows (before date deduplication)",Number.ToText(Table.RowCount(US))},
+				        {"US unique dates",Number.ToText(Table.RowCount(ByDate))},
+				        {"Duplicate US date rows",Number.ToText(Dups)},
+				        {"Missing daily dates within listed months",Number.ToText(MissingDays)},
+				        {"Incomplete months excluded",Number.ToText(PartialMonths)},
+				        {"US complete months",Number.ToText(Months)},
+				        {"First complete US month",Date.ToText(List.Min(Full[MonthStart]),"yyyy-MM")},
+				        {"Last complete US month",Date.ToText(List.Max(Full[MonthStart]),"yyyy-MM")},
+				        {"Train months",Number.ToText(H[TrainingMonths])},
+				        {"Holdout starts",Date.ToText(HoldoutStart,"yyyy-MM")},
+				        {"Holdout months",Number.ToText(Table.RowCount(Holt_Holdout))},
+				        {"Selected model",Best[Model]},
+				        {"Selected holdout MAE (pp)",Number.ToText(Best[MAE],"0.0000","en-US")},
+				        {"Selected holdout MAPE (%)",Number.ToText(Best[MAPE],"0.00","en-US")},
+				        {"Holt alpha (train)",Number.ToText(H[Alpha],"0.00","en-US")},
+				        {"Holt beta (train)",Number.ToText(H[Beta],"0.00","en-US")},
+				        {"Last month mean share (%)",Number.ToText(List.Last(Full[AISharePct]),"0.0000","en-US")},
+				        {"Important: Forecast interval", "Rough 1.96 x holdout RMSE x sqrt(h); NOT calibrated 95% coverage"},
+				        {"Source note", "Percent-point data; not absolute vacancy counts"}})
+				in T
+

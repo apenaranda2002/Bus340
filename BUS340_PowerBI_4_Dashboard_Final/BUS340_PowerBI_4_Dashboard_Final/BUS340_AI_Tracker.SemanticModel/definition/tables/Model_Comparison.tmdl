@@ -1,0 +1,73 @@
+table Model_Comparison
+	lineageTag: df3910c4-d764-404e-8657-62eb26f67be8
+
+	measure 'Selected Holdout MAE (pp)' = CALCULATE(MIN(Model_Comparison[MAE]), Model_Comparison[IsSelected]=TRUE())
+		formatString: 0.0000
+		lineageTag: 0ec7672c-0b2f-4feb-99ca-0d285121859c
+
+	measure 'Selected Holdout MAPE (%)' = CALCULATE(MIN(Model_Comparison[MAPE]), Model_Comparison[IsSelected]=TRUE())
+		formatString: 0.00"%"
+		lineageTag: c4d0f5b6-a6c1-412e-b88d-2e183a2baa52
+
+	column Model
+		dataType: string
+		lineageTag: 05f7fc25-fd93-4506-a977-81205d02ff5a
+		summarizeBy: none
+		sourceColumn: Model
+
+	column MAE
+		dataType: double
+		lineageTag: 6a4f06ab-fc9e-4019-8d72-4a56a602fecf
+		summarizeBy: none
+		sourceColumn: MAE
+
+	column MAPE
+		dataType: double
+		lineageTag: 1d94501a-1d8f-4bf6-9669-e8f3fcc86ea6
+		summarizeBy: none
+		sourceColumn: MAPE
+
+	column RMSE
+		dataType: double
+		lineageTag: c79bc7e9-2c0d-4662-88f5-57cbe1562625
+		summarizeBy: none
+		sourceColumn: RMSE
+
+	column HoldoutMonths
+		dataType: int64
+		lineageTag: d562f9a4-51ee-48e2-8ca5-440116f8efb1
+		summarizeBy: none
+		sourceColumn: HoldoutMonths
+
+	column IsSelected
+		dataType: boolean
+		lineageTag: f2fdd8ec-c1ec-4c8e-90f3-b331d92792ae
+		summarizeBy: none
+		sourceColumn: IsSelected
+
+	column MeetsMAPETarget
+		dataType: boolean
+		lineageTag: 2faff34e-ef45-4245-be8d-e8ddb696b22e
+		summarizeBy: none
+		sourceColumn: MeetsMAPETarget
+
+	partition Model_Comparison = m
+		mode: import
+		source =
+				let
+				    B = Holdout_Comparison,
+				    NaiveMAE = List.Average(List.RemoveNulls(B[SeasonalNaiveAbsError])),
+				    HoltMAE = List.Average(List.RemoveNulls(B[HoltAbsError])),
+				    NaiveMAPE = List.Average(List.RemoveNulls(B[SeasonalNaiveAPE])),
+				    HoltMAPE = List.Average(List.RemoveNulls(B[HoltAPE])),
+				    NaiveRMSE = Number.Sqrt(List.Average(List.Transform(List.RemoveNulls(B[SeasonalNaiveAbsError]),each _*_))),
+				    HoltRMSE = Number.Sqrt(List.Average(List.Transform(List.RemoveNulls(B[HoltAbsError]),each _*_))),
+				    Best = if HoltMAE <= NaiveMAE then "Holt linear smoothing" else "Seasonal naive",
+				    T = #table(type table [Model=text,MAE=number,MAPE=number,RMSE=number,HoldoutMonths=Int64.Type,
+				            IsSelected=logical,MeetsMAPETarget=logical], {
+				       {"Seasonal naive",NaiveMAE,NaiveMAPE,NaiveRMSE,Table.RowCount(B),Best="Seasonal naive",NaiveMAPE < 15},
+				       {"Holt linear smoothing",HoltMAE,HoltMAPE,HoltRMSE,Table.RowCount(B),Best="Holt linear smoothing",HoltMAPE < 15}})
+				in T
+
+	annotation PBI_ResultType = Table
+

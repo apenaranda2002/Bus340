@@ -1,0 +1,39 @@
+{
+  "name": "CY24SU10",
+  "dataColors": [
+    "#2563EB",
+    "#0891B2",
+    "#7C3AED",
+    "#059669",
+    "#D97706",
+    "#DC2626",
+    "#64748B",
+    "#0F766E"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#172554",
+  "tableAccent": "#2563EB",
+  "good": "#047857",
+  "neutral": "#D97706",
+  "bad": "#B91C1C",
+  "maximum": "#2563EB",
+  "center": "#D97706",
+  "minimum": "#EFF6FF",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 18,
+      "color": "#172554"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#334155"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 24,
+      "color": "#1D4ED8"
+    }
+  }
+}

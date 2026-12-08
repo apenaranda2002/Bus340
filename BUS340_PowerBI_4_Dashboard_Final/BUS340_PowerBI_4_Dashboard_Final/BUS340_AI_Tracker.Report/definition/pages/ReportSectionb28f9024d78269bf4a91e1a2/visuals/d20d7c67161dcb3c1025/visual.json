@@ -1,0 +1,88 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "d20d7c67161dcb3c1025",
+  "position": {
+    "x": 18.360655737704921,
+    "y": 195.40983606557378,
+    "z": 2000,
+    "height": 248.33333333333334,
+    "width": 1260,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "US_Monthly"
+                    }
+                  },
+                  "Property": "MonthStart"
+                }
+              },
+              "queryRef": "US_Monthly.MonthStart",
+              "nativeQueryRef": "MonthStart",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "US_Monthly"
+                    }
+                  },
+                  "Property": "AISharePct"
+                }
+              },
+              "queryRef": "US_Monthly.AISharePct",
+              "nativeQueryRef": "AISharePct"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "US_Monthly"
+                    }
+                  },
+                  "Property": "3-Month Moving Average"
+                }
+              },
+              "queryRef": "US_Monthly.3-Month Moving Average",
+              "nativeQueryRef": "3-Month Moving Average"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "US_Monthly"
+                  }
+                },
+                "Property": "MonthStart"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    }
+  }
+}

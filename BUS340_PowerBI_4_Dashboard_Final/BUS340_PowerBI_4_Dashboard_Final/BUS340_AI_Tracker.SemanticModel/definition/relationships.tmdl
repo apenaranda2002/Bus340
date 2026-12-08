@@ -1,0 +1,50 @@
+relationship 0e4f76d6-074f-47f5-9507-7679465a6315
+	joinOnDateBehavior: datePartOnly
+	fromColumn: AI_Postings_All.date
+	toColumn: LocalDateTable_7af2ec62-cfed-48ab-92a3-5de9f0334cf6.Date
+
+relationship 096c658b-2b76-4298-9ce4-2f61a89400e3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: AI_Postings_All.MonthStart
+	toColumn: LocalDateTable_bc9485b3-f1e7-4663-8316-46814eddc22e.Date
+
+relationship 3d18de3c-e654-4406-a045-47f88e68f261
+	joinOnDateBehavior: datePartOnly
+	fromColumn: US_Monthly_Audit.MonthStart
+	toColumn: LocalDateTable_1187cdaf-bf66-430d-9a9a-bd774f2e803d.Date
+
+relationship 97a0814e-e462-4e79-ac1e-12e22d5f97a2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: US_Monthly.MonthStart
+	toColumn: LocalDateTable_ceea7cb7-b0e5-40f1-b2f6-5675d9815738.Date
+
+relationship 98d3c297-d34d-42d6-8bfe-8ba7501dbf4c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: US_Holdout.MonthStart
+	toColumn: LocalDateTable_74bf4aba-9572-42b0-ad71-a524d1b7e511.Date
+
+relationship 0f36cddc-3fb6-4899-a882-3318a868e9c6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Holt_Training_Params.TrainingLastMonth
+	toColumn: LocalDateTable_d8253a74-3557-435b-bcd5-3575b2af2e2b.Date
+
+relationship f204cbbc-e22c-44ab-83a2-1c0432b75b61
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Holt_Holdout.MonthStart
+	toColumn: LocalDateTable_e0352679-69f2-4bb8-9f53-728bd4c42423.Date
+
+relationship 15e43687-0285-45fc-ab47-4bba7c1c3410
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Holdout_Comparison.MonthStart
+	toColumn: LocalDateTable_92853265-fc8b-4f9a-913a-3de654552a08.Date
+
+relationship 4225a2ef-20d5-4f0c-88a1-e7b9dda1f2bc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Holt_All_Params.LastMonth
+	toColumn: LocalDateTable_844966f0-43e4-4b2f-b7aa-168893318cb1.Date
+
+relationship da475e9e-4d60-4cc7-b562-97e8d8e6bc5e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Forecast_12_Months.MonthStart
+	toColumn: LocalDateTable_e70f25cb-1130-4f9d-9143-c59b23ca6f69.Date
+

@@ -1,0 +1,83 @@
+table Holt_Holdout
+	lineageTag: 02de9bdd-abae-412c-b3dc-f4ba9c3d4484
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 759f1a9e-0061-4bba-9efa-d1052d06451b
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		variation Variation
+			isDefault
+			relationship: f204cbbc-e22c-44ab-83a2-1c0432b75b61
+			defaultHierarchy: LocalDateTable_e0352679-69f2-4bb8-9f53-728bd4c42423.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Horizon
+		dataType: int64
+		lineageTag: 2f1031ea-d54d-4302-b561-e655c701fe2b
+		summarizeBy: sum
+		sourceColumn: Horizon
+
+		annotation SummarizationSetBy = Automatic
+
+	column ActualSharePct
+		dataType: double
+		lineageTag: e86efb86-a784-4608-959b-2bc1e0f178c1
+		summarizeBy: sum
+		sourceColumn: ActualSharePct
+
+		annotation SummarizationSetBy = Automatic
+
+	column HoltPredictedPct
+		dataType: double
+		lineageTag: 953963bf-4b0e-4301-94dd-efedc441277c
+		summarizeBy: sum
+		sourceColumn: HoltPredictedPct
+
+		annotation SummarizationSetBy = Automatic
+
+	column HoltError
+		dataType: double
+		lineageTag: 4c529b8f-692c-4374-9a6d-2ae396d55c50
+		summarizeBy: sum
+		sourceColumn: HoltError
+
+		annotation SummarizationSetBy = Automatic
+
+	column HoltAbsError
+		dataType: double
+		lineageTag: 55dd90f6-c61d-4b9e-9ad5-dbc05563ca93
+		summarizeBy: sum
+		sourceColumn: HoltAbsError
+
+		annotation SummarizationSetBy = Automatic
+
+	column HoltAPE
+		dataType: double
+		lineageTag: 728855f8-be30-4ea0-b9dc-3608984b71d8
+		summarizeBy: sum
+		sourceColumn: HoltAPE
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Holt_Holdout = m
+		mode: import
+		source =
+				let
+				    P = Holt_Training_Params{0},
+				    Test = Table.LastN(Table.Sort(US_Monthly, {{"MonthStart", Order.Ascending}}), 6),
+				    TestIdx = Table.AddIndexColumn(Test,"Horizon",1,1,Int64.Type),
+				    Pred = Table.AddColumn(TestIdx, "HoltPredictedPct", each P[LastLevel] + [Horizon]*P[LastTrend], type number),
+				    Rename = Table.RenameColumns(Pred, {{"AISharePct", "ActualSharePct"}}),
+				    Error = Table.AddColumn(Rename, "HoltError", each [ActualSharePct]-[HoltPredictedPct],type number),
+				    AbsErr = Table.AddColumn(Error,"HoltAbsError",each Number.Abs([HoltError]),type number),
+				    APE = Table.AddColumn(AbsErr,"HoltAPE", each if [ActualSharePct]=0 then null else
+				        100*[HoltAbsError]/Number.Abs([ActualSharePct]), type number),
+				    Keep = Table.SelectColumns(APE,{"MonthStart","Horizon","ActualSharePct","HoltPredictedPct","HoltError","HoltAbsError","HoltAPE"})
+				in Keep
+
+	annotation PBI_ResultType = Table
+

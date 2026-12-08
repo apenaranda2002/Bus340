@@ -1,0 +1,151 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "33d49242e17b27b4636c",
+  "position": {
+    "x": 0,
+    "y": 601.42857142857144,
+    "z": 3000,
+    "height": 102.85714285714286,
+    "width": 297.14285714285717,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Holt_Training_Params"
+                    }
+                  },
+                  "Property": "Alpha"
+                }
+              },
+              "queryRef": "Holt_Training_Params.Alpha",
+              "nativeQueryRef": "Alpha"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Holt_Training_Params"
+                    }
+                  },
+                  "Property": "Beta"
+                }
+              },
+              "queryRef": "Holt_Training_Params.Beta",
+              "nativeQueryRef": "Beta"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Holt_Training_Params"
+                    }
+                  },
+                  "Property": "TrainingRMSE"
+                }
+              },
+              "queryRef": "Holt_Training_Params.TrainingRMSE",
+              "nativeQueryRef": "TrainingRMSE"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Holt_Training_Params"
+                    }
+                  },
+                  "Property": "TrainingMonths"
+                }
+              },
+              "queryRef": "Holt_Training_Params.TrainingMonths",
+              "nativeQueryRef": "TrainingMonths"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Holt_Training_Params"
+                  }
+                },
+                "Property": "TrainingMonths"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Limitations'"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            },
+            "background": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 7,
+                      "Percent": 0.6
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

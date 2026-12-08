@@ -1,0 +1,114 @@
+table Forecast_12_Months
+	lineageTag: f9804c85-3297-4460-9cbd-c52ebeca99b3
+
+	measure 'Final Forecast (%)' = VAR M=MAX(Forecast_12_Months[MonthStart]) RETURN CALCULATE(MAX(Forecast_12_Months[SelectedForecastPct]),FILTER(ALL(Forecast_12_Months),Forecast_12_Months[MonthStart]=M))
+		formatString: 0.000"%"
+		lineageTag: 5ca61de0-e82f-46f5-a933-e041e386d13d
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5e48238e-c5ab-4f77-9fd5-1e77d0318b9d
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		variation Variation
+			isDefault
+			relationship: da475e9e-4d60-4cc7-b562-97e8d8e6bc5e
+			defaultHierarchy: LocalDateTable_e70f25cb-1130-4f9d-9143-c59b23ca6f69.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Horizon
+		dataType: string
+		lineageTag: 65875119-3e6d-4129-a8b1-9b5186b0c86f
+		summarizeBy: none
+		sourceColumn: Horizon
+
+		annotation SummarizationSetBy = Automatic
+
+	column SelectedModel
+		dataType: string
+		lineageTag: e632daf8-a684-432f-a717-576441cb249e
+		summarizeBy: none
+		sourceColumn: SelectedModel
+
+	column SelectedForecastPct
+		dataType: double
+		lineageTag: 6d0127ee-bd9e-4b89-8471-7742700daabb
+		summarizeBy: sum
+		sourceColumn: SelectedForecastPct
+
+		annotation SummarizationSetBy = Automatic
+
+	column ApproxLower95
+		dataType: double
+		lineageTag: 3ed91c65-cbd7-49df-9a03-95236fc06d56
+		summarizeBy: sum
+		sourceColumn: ApproxLower95
+
+		annotation SummarizationSetBy = Automatic
+
+	column ApproxUpper95
+		dataType: double
+		lineageTag: 3359fd11-31bd-4bc4-817a-dbd3d5d15e05
+		summarizeBy: sum
+		sourceColumn: ApproxUpper95
+
+		annotation SummarizationSetBy = Automatic
+
+	column SeasonalNaiveForecastPct
+		dataType: double
+		lineageTag: aaa1862a-120a-4942-a29d-2cc7dd5b7445
+		summarizeBy: sum
+		sourceColumn: SeasonalNaiveForecastPct
+
+		annotation SummarizationSetBy = Automatic
+
+	column HoltForecastPct
+		dataType: double
+		lineageTag: 65a56291-34a1-41b4-bba1-b0a22c4eb9e0
+		summarizeBy: sum
+		sourceColumn: HoltForecastPct
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Forecast_12_Months = m
+		mode: import
+		source =
+				let
+				    LastM = List.Max(US_Monthly[MonthStart]),
+				    H = Holt_All_Params{0},
+				    Selected = Table.SelectRows(Model_Comparison, each [IsSelected]=true){0},
+				    Horizon = Table.FromList({1..12}, Splitter.SplitByNothing(),{"Horizon"}),
+				    WithMonth = Table.AddColumn(Horizon,"MonthStart",each Date.AddMonths(LastM,[Horizon]),type date),
+				    JoinedPrior = Table.NestedJoin(
+				        Table.AddColumn(WithMonth,"PriorMonth",each Date.AddMonths([MonthStart],-12),type date),
+				        {"PriorMonth"},US_Monthly,{"MonthStart"},"LastYear",JoinKind.LeftOuter),
+				    WithPrior = Table.ExpandTableColumn(JoinedPrior,"LastYear",{"AISharePct"},{"SeasonalNaiveForecastPct"}),
+				    HoltPred = Table.AddColumn(WithPrior,"HoltForecastPct",each H[LastLevel]+[Horizon]*H[LastTrend],type number),
+				    Chosen = Table.AddColumn(HoltPred,"SelectedForecastPct",each
+				        if Selected[Model]="Holt linear smoothing" then [HoltForecastPct] else [SeasonalNaiveForecastPct],type number),
+				    ModelName = Table.AddColumn(Chosen,"SelectedModel",each Selected[Model],type text),
+				    // Conditional Gaussian 95% intervals with a fixed-parameter approximation:
+				    // Holt additive-error recursion: level innovation alpha*e and trend innovation alpha*beta*e.
+				    // h-step variance multiplier = 1 + sum(j=1..h-1) (alpha+j*alpha*beta)^2.
+				    // Seasonal-naive: use RMS of same-month-last-year errors as one-year forecast-error scale.
+				    PastVals = US_Monthly[AISharePct],
+				    PastN = List.Count(PastVals),
+				    SeasonalSquared = List.Transform({12..(PastN-1)}, (i) => Number.Power(PastVals{i}-PastVals{i-12},2)),
+				    SeasonalRMSE = Number.Sqrt(List.Average(SeasonalSquared)),
+				    Margin = Table.AddColumn(ModelName,"Approx95Margin",each
+				        let h = [Horizon],
+				            Sigma = H[InSampleRMSE],
+				            Extra = if h <= 1 then 0 else List.Sum(List.Transform({1..(h-1)},
+				                (j) => Number.Power(H[Alpha] + j*H[Alpha]*H[Beta],2))),
+				            ForecastSE = if Selected[Model] = "Holt linear smoothing"
+				                then Sigma * Number.Sqrt(1+Extra) else SeasonalRMSE
+				        in 1.96 * ForecastSE, type number),
+				    Lower = Table.AddColumn(Margin,"ApproxLower95",each List.Max({0,[SelectedForecastPct]-[Approx95Margin]}),type number),
+				    Upper = Table.AddColumn(Lower,"ApproxUpper95",each List.Min({100,[SelectedForecastPct]+[Approx95Margin]}),type number),
+				    Keep = Table.SelectColumns(Upper,{"MonthStart","Horizon","SelectedModel","SelectedForecastPct",
+				        "ApproxLower95","ApproxUpper95","SeasonalNaiveForecastPct","HoltForecastPct"})
+				in Keep
+

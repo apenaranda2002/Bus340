@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "3adf1ad9e9e43e9838ca",
+  "position": {
+    "x": 852.85714285714289,
+    "y": 145.71428571428572,
+    "z": 4001,
+    "height": 180,
+    "width": 427,
+    "tabOrder": 4001
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Holt linear smoothing achieved lower holdout errors than seasonal naïve forecasting. Its MAPE of 2.45% was below the project's proposed 15% target.",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontStyle": "italic",
+                      "fontSize": "12pt",
+                      "color": "#000000"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

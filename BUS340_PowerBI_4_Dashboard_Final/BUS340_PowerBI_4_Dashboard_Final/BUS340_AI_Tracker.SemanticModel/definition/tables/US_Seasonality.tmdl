@@ -1,0 +1,63 @@
+table US_Seasonality
+	lineageTag: 8a00be7a-9c33-4c54-ac81-f225aed7ae4c
+
+	column MonthNumber
+		dataType: int64
+		lineageTag: a8076bee-d0e1-4953-a665-24eeb881cb5f
+		summarizeBy: none
+		sourceColumn: MonthNumber
+
+	column MonthName
+		dataType: string
+		lineageTag: 80492156-2a20-4252-a839-3e63adb51bec
+		summarizeBy: none
+		sourceColumn: MonthName
+
+	column MonthAveragePct
+		dataType: double
+		lineageTag: b879c1d5-2a39-4e38-a463-13cb7e7f3d6a
+		summarizeBy: none
+		sourceColumn: MonthAveragePct
+
+	column AdditiveSeasonalEffectPctPoints
+		dataType: double
+		lineageTag: 5efa70b9-beae-4002-a797-365c211099bb
+		summarizeBy: none
+		sourceColumn: AdditiveSeasonalEffectPctPoints
+
+	column MonthsObserved
+		dataType: int64
+		lineageTag: 69b7328a-2487-4db0-b771-a68a7141c687
+		summarizeBy: none
+		sourceColumn: MonthsObserved
+
+	column SeasonalIndex
+		dataType: double
+		lineageTag: 5ea6b561-a4c4-4d24-be97-ae71644296c0
+		summarizeBy: none
+		sourceColumn: SeasonalIndex
+
+	partition US_Seasonality = m
+		mode: import
+		source =
+				let
+				    // Train-only monthly patterns and trend-adjusted month effects.
+				    Source = Table.Sort(US_Monthly, {{"MonthStart", Order.Ascending}}),
+				    N = Table.RowCount(Source),
+				    Train = Table.FirstN(Source, N-6),
+				    Indexed = Table.AddIndexColumn(Train, "t", 0, 1, Int64.Type),
+				    xs = List.Transform(Indexed[t], each Number.From(_)),
+				    ys = Indexed[AISharePct],
+				    mx = List.Average(xs), my = List.Average(ys),
+				    Cov = List.Sum(List.Transform(List.Positions(xs), (i) => (xs{i}-mx)*(ys{i}-my))),
+				    Var = List.Sum(List.Transform(xs, (x) => (x-mx)*(x-mx))),
+				    Slope = if Var = 0 then 0 else Cov/Var,
+				    Intercept = my - Slope*mx,
+				    Detrended = Table.AddColumn(Indexed, "DetrendedSharePct", each [AISharePct] - (Intercept + Slope * [t]), type number),
+				    Grouped = Table.Group(Detrended, {"MonthNumber","MonthName"},
+				        {{"MonthAveragePct", each List.Average([AISharePct]), type number},
+				         {"AdditiveSeasonalEffectPctPoints", each List.Average([DetrendedSharePct]), type number},
+				         {"MonthsObserved", each Table.RowCount(_), Int64.Type}}),
+				    IndexedSeason = Table.AddColumn(Grouped, "SeasonalIndex", each if my = 0 then null else [MonthAveragePct]/my, type number)
+				in Table.Sort(IndexedSeason, {{"MonthNumber", Order.Ascending}})
+

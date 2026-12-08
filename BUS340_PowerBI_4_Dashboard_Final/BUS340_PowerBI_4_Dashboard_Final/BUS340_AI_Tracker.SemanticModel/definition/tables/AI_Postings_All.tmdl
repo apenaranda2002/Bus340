@@ -1,0 +1,81 @@
+table AI_Postings_All
+	lineageTag: 1a2afdfb-799e-4fbf-8a55-2b22b6f5fd54
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 24586692-975d-45b9-bfe3-e4647d754393
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variation
+			isDefault
+			relationship: 0e4f76d6-074f-47f5-9507-7679465a6315
+			defaultHierarchy: LocalDateTable_7af2ec62-cfed-48ab-92a3-5de9f0334cf6.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column jobcountry
+		dataType: string
+		lineageTag: 0a22a224-4d69-4a53-9e0d-3f78734ec56c
+		summarizeBy: none
+		sourceColumn: jobcountry
+
+	column AI_share_postings
+		dataType: double
+		lineageTag: 1b1ea64c-5433-4c96-9a5c-badedfb76581
+		summarizeBy: sum
+		sourceColumn: AI_share_postings
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 98ec27d9-28cf-4998-af2e-38e3714046cd
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		variation Variation
+			isDefault
+			relationship: 096c658b-2b76-4298-9ce4-2f61a89400e3
+			defaultHierarchy: LocalDateTable_bc9485b3-f1e7-4663-8316-46814eddc22e.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		lineageTag: af0a2b1d-cf3e-421f-a04d-e7632100505e
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		dataType: int64
+		lineageTag: 52c73143-1a31-4f7a-bf42-6a3f9392d27e
+		summarizeBy: sum
+		sourceColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	partition AI_Postings_All = m
+		mode: import
+		source =
+				let
+				    // Public source; series is percentage points, e.g. 2.5 means 2.5%, not 250%.
+				    // Historical cutoff aligns with the uploaded group report (Nov 2026 submission).
+				    Raw = Csv.Document(Web.Contents("https://raw.githubusercontent.com/hiring-lab/ai-tracker/main/AI_posting.csv"),
+				        [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted,
+				        {{"date", type date}, {"jobcountry", type text}, {"AI_share_postings", type number}}, "en-US"),
+				    Cutoff = Table.SelectRows(Typed, each [date] <> null and [date] <= #date(2026,10,31)),
+				    Clean = Table.SelectRows(Cutoff, each [jobcountry] <> null and [AI_share_postings] <> null),
+				    AddMonth = Table.AddColumn(Clean, "MonthStart", each Date.StartOfMonth([date]), type date),
+				    AddYear = Table.AddColumn(AddMonth, "Year", each Date.Year([date]), Int64.Type),
+				    AddMonthNumber = Table.AddColumn(AddYear, "MonthNumber", each Date.Month([date]), Int64.Type)
+				in AddMonthNumber
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,7 @@
+Indeed Hiring Lab (n.d.). AI Tracker [data, documentation]. https://github.com/hiring-lab/ai-tracker (CC BY 4.0). Raw country file: https://raw.githubusercontent.com/hiring-lab/ai-tracker/main/AI_posting.csv .
+
+Dataset observations are percentages of postings containing AI-related terms, not the count of available jobs. Seven-day trailing averaging occurs at the provider. Month-level series is an unweighted average of the published daily percentages. Calculations use the US code, first-of-month dates and a 2026-10-31 fixed cutoff. Duplicate US dates are averaged but surfaced in audit; incomplete months are excluded.
+
+Method: seasonal naive predicts a month from 12 earlier; Holt linear smoothing tracks level and additive trend. Grid alpha in {0.2,0.4,0.6,0.8,0.95}, beta in {0.05,0.15,0.3,0.5}, lowest training one-step RMSE. Last six complete months never enter the holdout model fitting. MAE in percentage points, MAPE in percent (not valid for zero shares); choose minimum holdout MAE. Twelve-month selected forecast fits full observed monthly series. Approximate conditional Gaussian 95% interval assumes independent normal innovations; Holt variance uses estimated residual sigma² times [1 + Σ_j (alpha+j*alpha*beta)²]. Seasonal-naive sigma uses same-month-yearly historical errors. Actual interval calibration is not verified.
+
+The report must state the actual data refresh, model scores and diagnostics after opening the project; do not misrepresent this as a verified .pbix.

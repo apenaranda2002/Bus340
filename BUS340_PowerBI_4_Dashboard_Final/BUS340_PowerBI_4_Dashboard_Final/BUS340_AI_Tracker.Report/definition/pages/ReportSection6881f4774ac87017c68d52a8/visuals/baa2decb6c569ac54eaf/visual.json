@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "baa2decb6c569ac54eaf",
+  "position": {
+    "x": 235.71428571428572,
+    "y": 0,
+    "z": 3001,
+    "height": 75.714285714285722,
+    "width": 778.57142857142867,
+    "tabOrder": 3001
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Seasonality",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontFamily": "WordVisi_MSFontService, Times New Roman, Times New Roman_EmbeddedFont, Times New Roman_MSFontService, serif",
+                      "fontSize": "20pt",
+                      "color": "#094780"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "center"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

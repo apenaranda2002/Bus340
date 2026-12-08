@@ -1,0 +1,96 @@
+table US_Monthly
+	lineageTag: 4b13342b-4760-4888-b7df-1d8da7cd99c3
+
+	measure 'Latest Monthly Share (%)' = VAR M = MAX(US_Monthly[MonthStart]) RETURN CALCULATE(MAX(US_Monthly[AISharePct]), FILTER(ALL(US_Monthly), US_Monthly[MonthStart]=M))
+		formatString: 0.000"%"
+		lineageTag: 5044fe3b-05df-47e2-94e1-7614e12fef28
+
+	measure 'Mean Monthly Share (%)' = AVERAGE(US_Monthly[AISharePct])
+		formatString: 0.000"%"
+		lineageTag: 048fae8b-ccd6-4a69-a39a-5cbad26c0a2b
+
+	measure 'Min Monthly Share (%)' = MIN(US_Monthly[AISharePct])
+		formatString: 0.000"%"
+		lineageTag: c2d1b392-d301-481c-9e74-25d5edc7df01
+
+	measure 'Max Monthly Share (%)' = MAX(US_Monthly[AISharePct])
+		formatString: 0.000"%"
+		lineageTag: ab6f0f2e-f1e9-4a3b-b4fa-a432b11336c3
+
+	measure 'Complete Months' = COUNTROWS(US_Monthly)
+		formatString: 0
+		lineageTag: 4eedbfb1-452c-4c5d-b249-6f1136d4ef54
+
+	measure '3-Month Moving Average' = VAR EndM = MAX(US_Monthly[MonthStart]) RETURN AVERAGEX(FILTER(ALL(US_Monthly), US_Monthly[MonthStart]<=EndM && US_Monthly[MonthStart]>EDATE(EndM,-3)), US_Monthly[AISharePct])
+		formatString: 0.000"%"
+		lineageTag: 7d38e2f0-bbf2-4851-ac11-1fe3582646af
+
+	measure 'YOY Change (pp)' = VAR M=MAX(US_Monthly[MonthStart]) VAR CurrentV=CALCULATE(MAX(US_Monthly[AISharePct]),FILTER(ALL(US_Monthly),US_Monthly[MonthStart]=M)) VAR PrevV=CALCULATE(MAX(US_Monthly[AISharePct]),FILTER(ALL(US_Monthly),US_Monthly[MonthStart]=EDATE(M,-12))) RETURN CurrentV-PrevV
+		formatString: 0.000
+		lineageTag: 3e412b2d-f991-4f86-a634-0d54683e36b1
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b8b0d19f-7788-450e-a8a0-75d4e9b03ed0
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		variation Variation
+			isDefault
+			relationship: 97a0814e-e462-4e79-ac1e-12e22d5f97a2
+			defaultHierarchy: LocalDateTable_ceea7cb7-b0e5-40f1-b2f6-5675d9815738.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column AISharePct
+		dataType: double
+		lineageTag: 3b16e52d-761d-432e-a3d3-56d047ae9d13
+		summarizeBy: sum
+		sourceColumn: AISharePct
+
+		annotation SummarizationSetBy = Automatic
+
+	column DaysObserved
+		dataType: int64
+		lineageTag: 3c01c5fb-8e85-4e49-89b8-b18dd0d3435f
+		summarizeBy: sum
+		sourceColumn: DaysObserved
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		lineageTag: d0b8d79e-ad07-4678-8fd8-83a2147c8e64
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		dataType: int64
+		lineageTag: 4983fb59-fdda-41d2-b27f-420e06d7e8c2
+		summarizeBy: sum
+		sourceColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		dataType: string
+		lineageTag: fcaa6bb3-7c65-43f0-9add-1b9ae4f61504
+		summarizeBy: none
+		sourceColumn: MonthName
+
+	partition US_Monthly = m
+		mode: import
+		source =
+				let
+				    Source = Table.SelectRows(US_Monthly_Audit, each [IsComplete] = true),
+				    // Exclude incomplete months rather than silently filling missing days with zero.
+				    Selected = Table.SelectColumns(Source,
+				        {"MonthStart","AISharePct","DaysObserved","Year","MonthNumber","MonthName"}),
+				    Sorted = Table.Sort(Selected, {{"MonthStart", Order.Ascending}})
+				in Sorted
+
+	annotation PBI_ResultType = Table
+

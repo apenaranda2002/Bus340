@@ -1,0 +1,89 @@
+table US_Monthly_Audit
+	lineageTag: 7f3bf028-b224-435e-be78-5ddced15af39
+
+	column MonthStart
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 829d5dc2-f52e-436e-8e1a-95b02ebecdcb
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		variation Variation
+			isDefault
+			relationship: 3d18de3c-e654-4406-a045-47f88e68f261
+			defaultHierarchy: LocalDateTable_1187cdaf-bf66-430d-9a9a-bd774f2e803d.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column AISharePct
+		dataType: double
+		lineageTag: 93460da5-460b-4a71-a545-7f504d1ab61b
+		summarizeBy: sum
+		sourceColumn: AISharePct
+
+		annotation SummarizationSetBy = Automatic
+
+	column DaysObserved
+		dataType: int64
+		lineageTag: 2e7750ab-47ab-405d-96b4-53b405584259
+		summarizeBy: sum
+		sourceColumn: DaysObserved
+
+		annotation SummarizationSetBy = Automatic
+
+	column DaysExpected
+		dataType: int64
+		lineageTag: 029c98b1-244e-4336-949f-a623d43e558f
+		summarizeBy: sum
+		sourceColumn: DaysExpected
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsComplete
+		dataType: boolean
+		lineageTag: 1ae82ad6-cd0f-4cad-a850-d2e14e033289
+		summarizeBy: none
+		sourceColumn: IsComplete
+
+	column Year
+		dataType: int64
+		lineageTag: f2ee09ba-c884-4620-a7a2-da9b2adac4b7
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		dataType: int64
+		lineageTag: e5de4aad-68da-476a-8bd5-73faceeb8fad
+		summarizeBy: sum
+		sourceColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		dataType: string
+		lineageTag: 4df8c7e5-8523-44cf-857e-1060ff485334
+		summarizeBy: none
+		sourceColumn: MonthName
+
+	partition US_Monthly_Audit = m
+		mode: import
+		source =
+				let
+				    US = Table.SelectRows(AI_Postings_All, each [jobcountry] = "US"),
+				    // A duplicate source date is averaged for an unambiguous daily value; the audit counts it separately.
+				    ByDate = Table.Group(US, {"date"}, {{"DailySharePct", each List.Average([AI_share_postings]), type number}}),
+				    AddMonth = Table.AddColumn(ByDate, "MonthStart", each Date.StartOfMonth([date]), type date),
+				    ByMonth = Table.Group(AddMonth, {"MonthStart"},
+				        {{"AISharePct", each List.Average([DailySharePct]), type number},
+				         {"DaysObserved", each Table.RowCount(_), Int64.Type}}),
+				    AddExpected = Table.AddColumn(ByMonth, "DaysExpected", each Date.DaysInMonth([MonthStart]), Int64.Type),
+				    AddComplete = Table.AddColumn(AddExpected, "IsComplete", each [DaysObserved] = [DaysExpected], type logical),
+				    AddYear = Table.AddColumn(AddComplete, "Year", each Date.Year([MonthStart]), Int64.Type),
+				    AddMonthNo = Table.AddColumn(AddYear, "MonthNumber", each Date.Month([MonthStart]), Int64.Type),
+				    AddMonthName = Table.AddColumn(AddMonthNo, "MonthName", each Date.MonthName([MonthStart]), type text)
+				in Table.Sort(AddMonthName, {{"MonthStart", Order.Ascending}})
+
+	annotation PBI_ResultType = Table
+

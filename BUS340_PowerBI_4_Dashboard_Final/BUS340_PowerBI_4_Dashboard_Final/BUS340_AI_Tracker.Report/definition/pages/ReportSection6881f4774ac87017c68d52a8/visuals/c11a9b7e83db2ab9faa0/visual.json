@@ -1,0 +1,99 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "c11a9b7e83db2ab9faa0",
+  "position": {
+    "x": 12.857142857142858,
+    "y": 40,
+    "z": 1000,
+    "height": 351.42857142857144,
+    "width": 1254.2857142857144,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "US_Seasonality"
+                    }
+                  },
+                  "Property": "MonthNumber"
+                }
+              },
+              "queryRef": "US_Seasonality.MonthNumber",
+              "nativeQueryRef": "MonthNumber",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "US_Seasonality"
+                        }
+                      },
+                      "Property": "AdditiveSeasonalEffectPctPoints"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "CountNonNull(US_Seasonality.AdditiveSeasonalEffectPctPoints)",
+              "nativeQueryRef": "Average of AdditiveSeasonalEffectPctPoints"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Aggregation": {
+                "Expression": {
+                  "Column": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Entity": "US_Seasonality"
+                      }
+                    },
+                    "Property": "AdditiveSeasonalEffectPctPoints"
+                  }
+                },
+                "Function": 1
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Estimated Seasonal Effect by Month'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
